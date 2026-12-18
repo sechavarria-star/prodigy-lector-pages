@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lector AutoCode</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
 <style>
 /* Tokens y componentes copiados de crm-giwa/_Estilos.html (fuente de verdad del DS). */
 *{box-sizing:border-box;margin:0;padding:0}
@@ -15,18 +15,18 @@
   --bg:#060716;--bg2:#0d1130;--card:#0f1535;
   --b:#1e2a55;--blue:#0090FF;--b2:#0070cc;--violet:#A855F7;
   --tx:#e8eaf6;--mt:#8892b0;--mt2:#5a6488;--ok:#00c97a;--wa:#f5a623;--rd:#ff4d6d;--teal:#14b8a6;--yl:#e8c547;
-  --r:10px;--mono:'Courier New',monospace;
+  --r:10px;--mono:'Courier New',monospace;--font:'Montserrat',sans-serif;
   --b-suave:rgba(30,42,85,.4);
   --blue-a:rgba(0,144,255,.12);--teal-a:rgba(20,184,166,.13);--ok-a:rgba(0,201,122,.13);
   --wa-a:rgba(245,166,35,.13);--rd-a:rgba(255,77,109,.13);--mt-a:rgba(136,146,176,.12);
 }
-body{font-family:'Montserrat',sans-serif;font-weight:300;background:var(--bg);color:var(--tx);min-height:100vh;font-size:14px;line-height:1.5}
+body{font-family:var(--font);font-weight:300;background:var(--bg);color:var(--tx);min-height:100vh;font-size:14px;line-height:1.5}
 h1,b,strong{font-weight:700}
 .wrap{max-width:1000px;margin:0 auto;padding:24px 16px 48px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 h1{font-size:18px}
 h1 small{display:block;font-size:11px;font-weight:300;color:var(--mt)}
-.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border-radius:var(--r);border:none;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:12px;font-weight:600;transition:.15s;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border-radius:var(--r);border:none;cursor:pointer;font-family:var(--font);font-size:12px;font-weight:600;transition:.15s;white-space:nowrap}
 .bp{background:var(--b2);color:#fff}.bp:hover{background:var(--blue)}
 .bg{background:transparent;color:var(--mt);border:1px solid var(--b)}.bg:hover{color:var(--tx);border-color:var(--blue)}
 .bok{background:var(--ok-a);color:var(--ok);border:1px solid var(--ok-a)}
@@ -51,8 +51,8 @@ h1 small{display:block;font-size:11px;font-weight:300;color:var(--mt)}
 .tbl td.mono{font-family:var(--mono)}
 .fc{background:var(--bg2);border:1px solid var(--b);border-radius:var(--r);color:var(--tx);padding:6px 10px;font-family:var(--mono);font-size:12px;width:90px}
 .fc:focus{outline:none;border-color:var(--blue)}
-.fc.ancho{width:auto;min-width:170px;font-family:'Montserrat',sans-serif}
-select.fc{font-family:'Montserrat',sans-serif;width:auto;padding:4px 8px}
+.fc.ancho{width:auto;min-width:170px;font-family:var(--font)}
+select.fc{font-family:var(--font);width:auto;padding:4px 8px}
 .fl{font-size:10px;color:var(--mt);display:block;margin-bottom:3px}
 .sw{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mt);cursor:pointer}
 .log{font-family:var(--mono);font-size:11px;background:var(--bg2);border:1px solid var(--b);border-radius:var(--r);padding:10px;max-height:260px;overflow:auto;white-space:pre-wrap;word-break:break-all;color:var(--mt)}
@@ -63,7 +63,7 @@ select.fc{font-family:'Montserrat',sans-serif;width:auto;padding:4px 8px}
 @media (max-width:700px){.g2{grid-template-columns:1fr}}
 
 /* ── Dashboard (#modoadmin) ── */
-.chip{display:inline-flex;padding:5px 12px;border-radius:20px;border:1px solid var(--b);background:transparent;color:var(--mt);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:600;cursor:pointer}
+.chip{display:inline-flex;padding:5px 12px;border-radius:20px;border:1px solid var(--b);background:transparent;color:var(--mt);font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer}
 .chip:hover{color:var(--tx);border-color:var(--blue)}
 .chip-on{background:var(--blue-a);color:var(--blue);border-color:var(--blue)}
 .adm-barra{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
@@ -92,7 +92,7 @@ body.modo-admin .chat{max-height:max(460px,calc(100vh - 380px))}
 @media (max-width:560px){body.modo-admin .wrap{padding-left:16px;padding-right:16px}}
 /* Pestañas del panel: Lector · Agente IA · Mediciones bot · Handoff */
 .adm-tabs{display:flex;gap:4px;border-bottom:1px solid var(--b);margin-bottom:14px;overflow-x:auto}
-.adm-tab{background:none;border:none;border-bottom:2px solid transparent;color:var(--mt);font-family:'Montserrat',sans-serif;font-size:13px;font-weight:600;padding:9px 14px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.adm-tab{background:none;border:none;border-bottom:2px solid transparent;color:var(--mt);font-family:var(--font);font-size:13px;font-weight:600;padding:9px 14px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 .adm-tab:hover{color:var(--tx)}
 .adm-tab.on{color:var(--blue);border-bottom-color:var(--blue)}
 .adm-tab .bx{font-size:10px}
@@ -125,13 +125,13 @@ body.modo-admin .chat{max-height:max(460px,calc(100vh - 380px))}
 .msg small{display:block;font-size:10px;color:var(--mt);margin-top:4px;font-family:var(--mono)}
 .msg.u{align-self:flex-start;background:var(--bg2);border:1px solid var(--b)}
 .msg.a{align-self:flex-end;background:var(--mt-a)}
-.msg.h{align-self:flex-end;background:var(--blue-a);border:1px solid rgba(0,144,255,.35)}
+.msg.h{align-self:flex-end;background:var(--blue-a);border:1px solid rgba(0,93,171,.3)}
 .chat-pie{display:flex;gap:8px;align-items:flex-end}
-.chat-pie textarea{flex:1;min-height:58px;max-height:180px;resize:vertical;width:auto;font-family:'Montserrat',sans-serif;font-size:13px}
+.chat-pie textarea{flex:1;min-height:58px;max-height:180px;resize:vertical;width:auto;font-family:var(--font);font-size:13px}
 .brd{background:var(--rd-a);color:var(--rd);border:1px solid var(--rd-a)}
 /* Confirmación del panel (reemplaza el confirm() del navegador) */
-.dlg-adm{margin:auto;background:var(--card);color:var(--tx);border:1px solid var(--b);border-radius:14px;padding:22px 22px 18px;width:min(440px,calc(100vw - 32px));box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.45)}
-.dlg-adm::backdrop{background:rgba(3,4,12,.72)}
+.dlg-adm{margin:auto;background:var(--card);color:var(--tx);border:1px solid var(--b);border-radius:14px;padding:22px 22px 18px;width:min(440px,calc(100vw - 32px));box-sizing:border-box;box-shadow:0 18px 50px rgba(0,93,171,.2)}
+.dlg-adm::backdrop{background:rgba(0,40,80,.45)}
 .dlg-adm h3{font-size:15px;font-weight:700;margin:0 0 6px}
 .dlg-adm p{font-size:13px;color:var(--mt);margin:0 0 18px}
 .dlg-adm .acciones{justify-content:flex-end}
@@ -149,23 +149,23 @@ body.modo-admin .chat{max-height:max(460px,calc(100vh - 380px))}
 .lista{margin:0 0 22px 0;padding-left:0;list-style:none;counter-reset:n}
 .lista li{counter-increment:n;display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
 .lista li::before{content:counter(n);flex:none;width:38px;height:38px;border-radius:50%;background:var(--blue-a);color:var(--blue);font-weight:700;display:flex;align-items:center;justify-content:center}
-.bgrande{display:flex;width:100%;justify-content:center;align-items:center;min-height:72px;padding:18px 24px;border-radius:14px;border:none;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:23px;font-weight:700;background:var(--b2);color:#fff;transition:.15s}
+.bgrande{display:flex;width:100%;justify-content:center;align-items:center;min-height:72px;padding:18px 24px;border-radius:14px;border:none;cursor:pointer;font-family:var(--font);font-size:23px;font-weight:700;background:var(--b2);color:#fff;transition:.15s}
 .bgrande:hover{background:var(--blue)}
 .bgrande:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
-.bsec{display:flex;width:100%;justify-content:center;min-height:60px;margin-top:12px;padding:14px 20px;border-radius:14px;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:19px;font-weight:600;background:transparent;color:var(--tx);border:2px solid var(--b)}
+.bsec{display:flex;width:100%;justify-content:center;min-height:60px;margin-top:12px;padding:14px 20px;border-radius:14px;cursor:pointer;font-family:var(--font);font-size:19px;font-weight:600;background:transparent;color:var(--tx);border:2px solid var(--b)}
 .bsec:hover{border-color:var(--blue)}
 .nota{font-size:16px;color:var(--mt)}
 .ok-big{color:var(--ok);font-weight:700}
 .valor-big{font-family:var(--mono);font-size:76px;font-weight:700;line-height:1;margin:6px 0}
-.valor-big small{font-family:'Montserrat',sans-serif;font-size:22px;font-weight:600;color:var(--mt)}
+.valor-big small{font-family:var(--font);font-size:22px;font-weight:600;color:var(--mt)}
 .etiqueta{display:inline-block;font-size:19px;font-weight:700;padding:6px 16px;border-radius:30px;margin:8px 0 18px}
 .resumen{background:var(--bg2);border-radius:var(--r);padding:16px 18px;margin-bottom:22px}
 .campo{display:block;font-size:18px;font-weight:600;margin-bottom:8px}
-.input-big{width:100%;font-family:'Montserrat',sans-serif;font-size:22px;padding:14px 16px;border-radius:12px;border:2px solid var(--b);background:var(--bg2);color:var(--tx);margin-bottom:18px}
+.input-big{width:100%;font-family:var(--font);font-size:22px;padding:14px 16px;border-radius:12px;border:2px solid var(--b);background:var(--bg2);color:var(--tx);margin-bottom:18px}
 .input-big:focus{outline:none;border-color:var(--blue)}
 .error-big{border-left:6px solid var(--wa);background:var(--wa-a);padding:18px 20px;border-radius:12px;margin-bottom:18px}
 .pie{text-align:center;margin-top:28px}
-.link{background:none;border:none;color:var(--mt);font-family:'Montserrat',sans-serif;font-size:15px;text-decoration:underline;cursor:pointer;padding:8px}
+.link{background:none;border:none;color:var(--mt);font-family:var(--font);font-size:15px;text-decoration:underline;cursor:pointer;padding:8px}
 header .marca{display:flex;align-items:center;gap:14px}
 /* En la vista simple el encabezado toma el mismo ancho que los pasos: el logo queda alineado con el paso 1. */
 body.vista-simple header{max-width:640px;margin-left:auto;margin-right:auto}
@@ -190,13 +190,68 @@ body.vista-simple header{max-width:640px;margin-left:auto;margin-right:auto}
 .estrella:hover,.estrella:focus-visible{transform:scale(1.12);outline:none}
 .estrella:focus-visible{box-shadow:0 0 0 3px var(--blue-a)}
 .opinion label{display:block;margin:18px 0 8px}
-.opinion textarea{display:block;width:100%;box-sizing:border-box;min-height:96px;resize:vertical;background:var(--bg2);border:2px solid var(--b);border-radius:14px;color:var(--tx);padding:12px 14px;font-family:'Montserrat',sans-serif;font-size:18px}
+.opinion textarea{display:block;width:100%;box-sizing:border-box;min-height:96px;resize:vertical;background:var(--bg2);border:2px solid var(--b);border-radius:14px;color:var(--tx);padding:12px 14px;font-family:var(--font);font-size:18px}
 .opinion textarea:focus{outline:none;border-color:var(--blue)}
 .opinion .nota{margin:8px 0 0}
 @media (max-width:420px){.estrella{width:50px;height:50px;font-size:42px}}
 .contacto{background:var(--bg2);border-radius:var(--r);padding:16px 18px;margin:18px 0 6px;font-size:18px}
 .contacto b{font-family:var(--mono);font-size:21px;white-space:nowrap}
 @media (max-width:480px){.simple{font-size:18px}.simple h2{font-size:25px}.valor-big{font-size:60px}.paso{font-size:13px}}
+
+/* ── Estilo Prodigy (sitio prodigydiabetes.com.ar) para toda la página, panel #modoadmin incluido. ── */
+body{
+  color-scheme:light;
+  --font:'Nunito Sans','Avenir Next',Arial,sans-serif;
+  --bg:#F4F8FC;--bg2:#EBF3FA;--card:#fff;
+  --b:#D6E3F0;--b-suave:rgba(0,93,171,.08);
+  --blue:#005DAB;--b2:#005DAB;--verde:#7FBD42;
+  --tx:#1A2B3C;--mt:#5A6B7D;--mt2:#93A3B4;
+  --ok:#4C8C1E;--wa:#B86E00;--rd:#C8304C;--teal:#0F8C80;--yl:#F2B400;
+  --blue-a:rgba(0,93,171,.08);--ok-a:rgba(127,189,66,.16);--wa-a:rgba(245,166,35,.14);
+  --rd-a:rgba(200,48,76,.1);--mt-a:rgba(90,107,125,.1);--teal-a:rgba(15,140,128,.1);
+  font-weight:400;
+  background:linear-gradient(180deg,#EBF3FA 0,#F4F8FC 340px,#F4F8FC 100%);
+}
+body h1,body h2,body .opinion-t{color:var(--blue);font-weight:800;letter-spacing:-.01em}
+body h1 small{color:var(--mt);font-weight:600}
+body b,body strong{font-weight:800}
+/* Encabezado: barra blanca como el menú del sitio, el logo sin recuadro. */
+body header{background:#fff;border-radius:14px;padding:12px 18px;box-shadow:0 6px 22px rgba(0,93,171,.08)}
+body header .logo-chip{padding:0;background:none}
+body header .logo-chip img{height:40px}
+/* Tarjetas blancas con borde azul tenue. */
+body .panel,body .card{border-radius:12px;box-shadow:0 10px 30px rgba(0,93,171,.07)}
+body .paso{background:#fff;color:var(--mt2)}
+body .paso.on{color:var(--blue);background:#fff;border:2px solid var(--blue);box-shadow:0 6px 16px rgba(0,93,171,.12)}
+body .paso.ok{color:var(--ok);border-color:var(--verde);background:#F6FBF0}
+body .lista li::before{background:var(--blue);color:#fff}
+/* Botones: como "Contacto" y "Descarga tus mediciones" del sitio (degradé, borde blanco, sombra azul). */
+body .bgrande{border-radius:8px;border:1px solid rgba(255,255,255,.5);color:#fff;font-weight:800;
+  background:linear-gradient(135deg,rgba(0,93,171,.95),rgba(0,93,171,.75));
+  box-shadow:0 8px 18px rgba(0,93,171,.2),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+body .bgrande:hover{transform:translateY(-3px);box-shadow:0 14px 24px rgba(0,93,171,.3),inset 0 1px 0 rgba(255,255,255,.7);
+  background:linear-gradient(135deg,rgba(127,189,66,.97),rgba(127,189,66,.8))}
+body .bgrande:disabled{opacity:.5;transform:none;cursor:not-allowed}
+body .bgrande:focus-visible{outline:4px solid rgba(0,93,171,.35)}
+body .bsec{border-radius:8px;background:#fff;color:var(--blue);border:2px solid rgba(0,93,171,.25);font-weight:700}
+body .bsec:hover{border-color:var(--blue);background:var(--bg2)}
+body .input-big,body .opinion textarea{background:#fff;border-radius:8px;border-color:rgba(0,93,171,.3)}
+body .contacto b{color:var(--blue)}
+body .link{color:var(--blue)}
+body .estrella{color:#C9D6E3}
+body .estrella.on{color:var(--yl)}
+body .dlg-opinion{background:#fff;box-shadow:0 20px 60px rgba(0,93,171,.25)}
+body .dlg-opinion::backdrop{background:rgba(0,40,80,.45)}
+body .gracias .logo-chip{background:none;padding:0}
+body .gracias .logo-chip img{height:70px}
+body .valor-big{color:var(--blue)}
+@media (max-width:480px){
+  body header{padding:10px 12px;gap:8px}
+  body header .marca{gap:10px}
+  body header .logo-chip img{height:28px}
+  body h1{font-size:15px;line-height:1.25}
+  body h1 small{font-size:10.5px}
+}
 </style>
 </head>
 <body>
