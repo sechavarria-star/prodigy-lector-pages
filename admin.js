@@ -42,6 +42,10 @@
     pararPolls();
     try { await (await sbCliente()).auth.signOut(); } catch {}
     $('admUsuario').textContent = '';
+    // Que no quede nada de Accesos si después entra otra cuenta en la misma pestaña.
+    $('admTabAccesos').hidden = true; ['acKpis', 'acUsuarios', 'acHistorial'].forEach(id => { $(id).innerHTML = ''; });
+    Object.keys(cargadas).forEach(k => delete cargadas[k]);
+    if (tab === 'accesos') verTab('lector', false);
     mostrarLogin(msg);
   }
   // 401 = sesión vencida o inválida; 403 = la cuenta no está habilitada en este panel.
@@ -109,7 +113,7 @@
       if (r.status === 401 || r.status === 403) { await sinSesion(r.status, await emailSesion()); return; }
       if (!r.ok || !j.ok) throw new Error(j.error || r.status);
       $('admLogin').hidden = true; $('admPanel').hidden = false;
-      if (j.usuario) { $('admUsuario').textContent = j.usuario.nombre; $('hfQuien').textContent = j.usuario.nombre; }
+      if (j.usuario) { $('admUsuario').textContent = j.usuario.nombre; $('hfQuien').textContent = j.usuario.nombre; $('admTabAccesos').hidden = !j.usuario.giwa; }
       pintar(j.datos);
       cargadas.lector = dias;
       $('admEstado').textContent = 'Actualizado ' + new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
@@ -315,13 +319,15 @@
   const badgeHf = e => e && BADGE_HF[e] ? `<span class="bx ${BADGE_HF[e][1]}">${BADGE_HF[e][0]}</span>` : '';
   const nombreConv = c => c.alias || c.nombre || c.user_id;
 
-  function verTab(t) {
+  function verTab(t, cargarDatos = true) {
     tab = t;
     document.querySelectorAll('#admTabs .adm-tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
     $('tabLector').hidden = t !== 'lector'; $('tabAgente').hidden = t !== 'agente';
     $('tabMedbot').hidden = t !== 'medbot'; $('tabHandoff').hidden = t !== 'handoff';
+    $('tabAccesos').hidden = t !== 'accesos';
     $('admDias').style.visibility = t === 'handoff' ? 'hidden' : '';
     pararPolls();
+    if (!cargarDatos) return;
     if (t === 'handoff') pollLista = setInterval(() => cargarHandoffs(true), 60000);
     if (t === 'handoff' && chatUid) pollChat = setInterval(() => cargarChat(true), 30000);
     if (cargadas[t] !== dias || t === 'handoff') actualizar();
@@ -333,7 +339,48 @@
   function actualizar() {
     if (tab === 'lector') return cargar();
     if (tab === 'agente' || tab === 'medbot') return cargarAgente();
+    if (tab === 'accesos') return cargarAccesos();
     return Promise.all([cargarHandoffs(), chatUid ? cargarChat() : null]);
+  }
+
+  // ── Accesos (solo GIWA): logueos del panel. El servidor rechaza a cualquier otra cuenta. ──
+  async function cargarAccesos() {
+    const pedidos = dias;
+    $('admEstado').textContent = 'Cargando…';
+    try {
+      const r = await fetch(API_USO, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ accion: 'logins', token: await token(), dias: pedidos }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 401 || j.error === 'sin_acceso') { await sinSesion(r.status, await emailSesion()); return; }
+      if (!r.ok || !j.ok) throw new Error(j.error || r.status);
+      if (pedidos !== dias) return;  // se cambió el período mientras cargaba
+      pintarAccesos(j.datos);
+      cargadas.accesos = pedidos;
+      $('acError').hidden = true;
+      $('admEstado').textContent = 'Actualizado ' + new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+    } catch (e) {
+      $('acError').textContent = e.message === 'solo_giwa' ? 'Esta sección es solo para cuentas de GIWA.' : 'No se pudo cargar. Probá de nuevo.';
+      $('acError').hidden = false; $('admEstado').textContent = '';
+    }
+  }
+
+  function pintarAccesos(d) {
+    const us = d.usuarios || [], hist = d.historial || [];
+    const ult = us.filter(u => u.ultimo).sort((a, b) => new Date(b.ultimo) - new Date(a.ultimo))[0];
+    const quien = u => `${esc(u.nombre || u.email)}${u.nombre ? `<div class="kpi-sub">${esc(u.email)}</div>` : ''}`;
+    kpis('acKpis', [
+      ['Logueos', num(d.logueos), 'en el período', '--blue'],
+      ['Usuarios que entraron', num(d.entraron), `de ${num(d.activos)} habilitados`, '--violet'],
+      ['Último logueo', ult ? hace(ult.ultimo) : '—', ult ? esc(ult.nombre || ult.email) : 'sin logueos todavía', '--teal'],
+    ]);
+    $('acUsuarios').innerHTML = us.map(u => `<tr><td>${quien(u)}${u.activo ? '' : ' <span class="bx xm">Sin acceso</span>'}</td>
+        <td class="num">${num(u.logueos)}</td><td class="num">${num(u.total)}</td>
+        <td class="mono">${u.ultimo ? fechaHora(u.ultimo) : 'Sin registro'}</td><td class="mono">${fechaHora(u.actividad)}</td></tr>`).join('');
+    $('acHistorial').innerHTML = hist.length
+      ? hist.map(h => `<tr><td class="mono">${fechaHora(h.creado)}</td><td>${quien(h)}</td><td class="mono">${fechaHora(h.ultima)}</td></tr>`).join('')
+      : '<tr><td colspan="3" class="vacio">Sin logueos en el período.</td></tr>';
   }
 
   async function cargarAgente() {

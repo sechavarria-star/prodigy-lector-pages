@@ -505,6 +505,7 @@ body .valor-big{color:var(--blue)}
         <button class="adm-tab" data-tab="agente" role="tab">Agente IA</button>
         <button class="adm-tab" data-tab="medbot" role="tab">Mediciones bot</button>
         <button class="adm-tab" data-tab="handoff" role="tab">Handoff <span class="bx xw" id="admHfBadge" hidden></span></button>
+        <button class="adm-tab" data-tab="accesos" id="admTabAccesos" role="tab" hidden>Accesos <span class="bx xm">Solo GIWA</span></button>
       </div>
       <div class="adm-barra">
         <div class="acciones" id="admDias">
@@ -597,6 +598,23 @@ body .valor-big{color:var(--blue)}
         <div class="g2">
           <div class="card"><div class="sec">Canal de alta del paciente</div><div id="mbCanal"></div></div>
           <div class="card"><div class="sec">Cómo se registró</div><div id="mbOrigen"></div></div>
+        </div>
+      </div>
+
+      <!-- Accesos: historial de logueos del panel. Solo cuentas @giwa-ia.com (lo controla el servidor). -->
+      <div id="tabAccesos" hidden>
+        <p id="acError" class="aviso" hidden></p>
+        <div class="kpi-grid" id="acKpis"></div>
+        <div class="card">
+          <div class="sec">Por usuario</div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Usuario</th><th class="num">Logueos</th><th class="num">Total</th><th>Último logueo</th><th>Última actividad</th></tr></thead>
+            <tbody id="acUsuarios"></tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="sec">Historial de logueos</div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Fecha</th><th>Usuario</th><th>Última actividad</th></tr></thead>
+            <tbody id="acHistorial"></tbody></table></div>
+          <p class="kpi-sub" style="margin-top:8px">Se registra desde el 23/12/2026. Cuenta cada vez que alguien entra con Google o Microsoft: volver a abrir el panel con la sesión iniciada no suma un logueo, pero sí actualiza la última actividad.</p>
         </div>
       </div>
 
@@ -1831,6 +1849,6 @@ $('dlgOpinion').onclose = () => {   // vuelve a su lugar en el paso 4
 $('aSimple').onclick = () => verVista(false);
 $('bLimpiar').onclick = () => $('log').replaceChildren();
 </script>
-<script src="admin.js?v=20261126a"></script>
+<script src="admin.js?v=20261223a"></script>
 </body>
 </html>
