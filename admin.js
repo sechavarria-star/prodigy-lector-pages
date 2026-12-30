@@ -315,7 +315,9 @@
   const desde = t => t ? dur(Date.now() - new Date(t)) : '—';
   // Versión corta para los indicadores: "5m", "1h 05m", "23h 54m", "2d 2h".
   const corta = ms => dur(ms).replace(/ (h|d|min)\b/g, (_, u) => u === 'min' ? 'm' : u).replace(/ 0?(\d+) min$/, ' $1m');
-  const BADGE_HF = { pendiente: ['Pendiente', 'xw'], tomado: ['Tomado', 'xb'], cerrado: ['Cerrado', 'xm'] };
+  // Estados del caso (V4): la derivación pendiente es el caso Abierto, tomada = En curso, devuelta al bot = Cerrado.
+  const BADGE_HF = { pendiente: ['Abierto', 'xw'], tomado: ['En curso', 'xb'], cerrado: ['Cerrado', 'xm'] };
+  const numCaso = h => h?.caso?.numero ? `Caso #${h.caso.numero}` : '';
   const badgeHf = e => e && BADGE_HF[e] ? `<span class="bx ${BADGE_HF[e][1]}">${BADGE_HF[e][0]}</span>` : '';
   const nombreConv = c => c.alias || c.nombre || c.user_id;
 
@@ -404,7 +406,7 @@
       ['Consultas', num(s.del_usuario), 'mensajes de usuarios', '--violet'],
       ['Respuestas del bot', num(s.del_agente), `${s.del_usuario ? Math.round(100 * s.del_agente / s.del_usuario) : 0}% de las consultas`, '--teal'],
       ['Respuestas humanas', num(s.humanos), 'desde el handoff', '--ok'],
-      ['Derivaciones', num(s.handoffs), 'pedidos de hablar con una persona', s.handoffs ? '--wa' : '--mt'],
+      ['Casos', num(s.handoffs), 'pedidos de hablar con una persona', s.handoffs ? '--wa' : '--mt'],
     ]);
     const filas = porSemana(s.por_dia || [], ['mensajes', 'usuarios']);
     const sem = filas[0]?.semana;
@@ -458,17 +460,17 @@
     const pend = hfLista.filter(h => h.estado === 'pendiente').length;
     $('admHfBadge').textContent = pend; $('admHfBadge').hidden = !pend;
     if (hfBusqueda) return pintarBusqueda();  // con el buscador activo, la lista muestra los resultados
-    $('hfListaTit').textContent = 'Derivaciones';
+    $('hfListaTit').textContent = 'Casos';
     $('hfLista').innerHTML = hfLista.length ? hfLista.map(h => {
       const nombre = h.nombre || h.alias || h.user_id, abierto = h.estado !== 'cerrado';
       return `<div class="hf-item${h.user_id === chatUid ? ' sel' : ''}" data-uid="${esc(h.user_id)}">
         <div class="hf-av ${h.estado === 'pendiente' ? 'xw' : abierto ? '' : 'xm'}">${esc(iniciales(nombre))}</div>
         <div class="cuerpo">
-        <div class="t"><span>${esc(nombre)}</span><span class="hora" title="Derivado ${fechaHora(h.creado)}">${abierto ? desde(h.creado) : ''}</span></div>
-        <div class="s">${badgeHf(h.estado)} ${h.estado === 'tomado' ? `${esc(h.atendido_por || '—')} · hace ${desde(h.tomado)}` : h.estado === 'cerrado' ? `Cerrado ${hace(h.cerrado)} · duró ${dur(new Date(h.cerrado) - new Date(h.creado))}` : `Esperando hace ${desde(h.creado)}`}</div>
+        <div class="t"><span>${esc(nombre)}</span><span class="hora" title="Abierto ${fechaHora(h.creado)}">${abierto ? desde(h.creado) : ''}</span></div>
+        <div class="s">${numCaso(h) ? `<span class="mono">${numCaso(h)}</span> · ` : ''}${badgeHf(h.estado)} ${h.estado === 'tomado' ? `${esc(h.atendido_por || '—')} · hace ${desde(h.tomado)}` : h.estado === 'cerrado' ? `Cerrado ${hace(h.cerrado)} · duró ${dur(new Date(h.cerrado) - new Date(h.creado))}` : `Esperando hace ${desde(h.creado)}`}</div>
         <div class="s">${h.canal === 'telegram' ? 'Telegram · ' : ''}${esc(h.ultimo_texto || '—')}</div></div></div>`;
     }).join('')
-      : '<div class="vacio">No hay derivaciones. Cuando alguien pida hablar con una persona, aparece acá.</div>';
+      : '<div class="vacio">No hay casos. Cuando alguien pida hablar con una persona, aparece acá.</div>';
     $('hfLista').querySelectorAll('.hf-item').forEach(el => el.onclick = () => abrirChat(el.dataset.uid));
   }
 
@@ -527,11 +529,11 @@
     const tomado = h?.estado === 'tomado';
     $('hfNombre').textContent = h?.nombre || c.alias || c.user_id;
     $('hfNumero').textContent = (wa ? '+' : 'Telegram · ') + c.user_id;
-    $('hfEstado').innerHTML = (tomado ? `${badgeHf('tomado')} por ${esc(h.atendido_por || '—')} desde ${fechaHora(h.tomado)} · el bot no le contesta`
+    $('hfEstado').innerHTML = (numCaso(h) ? `<span class="mono">${numCaso(h)}</span> · ` : '') + (tomado ? `${badgeHf('tomado')} con ${esc(h.atendido_por || '—')} desde ${fechaHora(h.tomado)} · el bot no le contesta`
       : h?.estado === 'pendiente' ? `${badgeHf('pendiente')} pidió una persona ${hace(h.creado)} · el bot sigue contestando`
       : 'Atiende el bot') + ` · último mensaje ${hace(c.ultimo_usuario)}`;
     $('hfTomar').hidden = !wa || tomado; $('hfDevolver').hidden = !h;
-    $('hfDevolver').textContent = tomado ? 'Devolver al bot' : 'Cerrar derivación';
+    $('hfDevolver').textContent = tomado ? 'Devolver al bot' : 'Cerrar caso';
     $('hfPie').hidden = !wa || !tomado;
     const aviso = !wa ? 'Esta conversación es de Telegram: el panel solo puede responder por WhatsApp.'
       : tomado && !ventana ? ERR_AGENTE.fuera_de_ventana : '';
@@ -540,7 +542,7 @@
     const caja = $('hfMensajes');
     // Marcas de sistema intercaladas por hora: cuándo se derivó, se tomó y se cerró.
     const hi = infoHandoff();
-    const marcas = hi ? [[hi.creado, 'pidió hablar con una persona'], [hi.tomado, `tomado por ${hi.atendido_por || '—'}`], [hi.cerrado, 'devuelto al bot']]
+    const marcas = hi ? [[hi.creado, `${numCaso(hi) || 'caso'} abierto · pidió hablar con una persona`], [hi.tomado, `en curso con ${hi.atendido_por || '—'}`], [hi.cerrado, 'caso cerrado · devuelto al bot']]
       .filter(([t]) => t).map(([t, txt]) => ({ sys: true, creado: t, txt })) : [];
     const items = [...(c.mensajes || []), ...marcas].sort((a, b) => new Date(a.creado) - new Date(b.creado));
     caja.innerHTML = (c.mensajes || []).length ? items.map(m => {
@@ -568,7 +570,7 @@
     const msgs = c.mensajes || [];
     const ventanaMs = c.ultimo_usuario ? 24 * 3600e3 - (Date.now() - new Date(c.ultimo_usuario)) : -1;
     const espera = !h ? '—' : h.tomado ? corta(new Date(h.tomado) - new Date(h.creado)) : h.estado === 'pendiente' ? corta(Date.now() - new Date(h.creado)) : '—';
-    const ESTADO_BOT = { WAIT_HUMAN: 'Pidiendo datos para derivar', WAIT_REPLACEMENT: 'Pidiendo datos de reemplazo', WAIT_CONTROL: 'Control de solución', WAIT_FEEDBACK: 'Esperando opinión' };
+    const ESTADO_BOT = { WAIT_HUMAN: 'Pidiendo datos para derivar', WAIT_REPLACEMENT: 'Pidiendo datos de reemplazo', WAIT_CONTROL: 'Prueba de control', WAIT_FEEDBACK: 'Esperando si se resolvió', WAIT_FLOW: 'Completando el formulario', IDLE: '' };
     $('hfInfo').hidden = false;
     $('hfInfo').innerHTML = `
       <div class="hf-psec"><div class="sec">Usuario</div>
@@ -579,19 +581,20 @@
         ${h?.email ? fila('Email', esc(h.email)) : ''}
         ${fila('Primer mensaje', msgs.length ? fechaHora(msgs[0].creado) : '—')}
       </div>
-      <div class="hf-psec"><div class="sec">Derivación</div>
-        ${h ? `${fila('Estado', badgeHf(h.estado))}
-        ${fila('Derivado', `${fechaHora(h.creado)}<div class="kpi-sub">hace ${desde(h.creado)}</div>`)}
-        ${h.tomado ? fila('Tomado', `${fechaHora(h.tomado)}<div class="kpi-sub">${esc(h.atendido_por || '—')}</div>`) : ''}
-        ${h.cerrado ? fila('Devuelto al bot', fechaHora(h.cerrado)) : ''}` : fila('Estado', 'Sin derivación · atiende el bot')}
-        ${c.estado_bot ? fila('Bot', esc(ESTADO_BOT[c.estado_bot] || c.estado_bot)) : ''}
+      <div class="hf-psec"><div class="sec">Caso</div>
+        ${h ? `${numCaso(h) ? fila('Número', `<span class="mono">#${h.caso.numero}</span>`) : ''}
+        ${fila('Estado', badgeHf(h.estado))}
+        ${fila('Abierto', `${fechaHora(h.creado)}<div class="kpi-sub">hace ${desde(h.creado)}</div>`)}
+        ${h.tomado ? fila('En curso', `${fechaHora(h.tomado)}<div class="kpi-sub">${esc(h.atendido_por || '—')}</div>`) : ''}
+        ${h.cerrado ? fila('Cerrado', `${fechaHora(h.cerrado)}<div class="kpi-sub">devuelto al bot</div>`) : ''}` : fila('Estado', 'Sin caso abierto · atiende el bot')}
+        ${c.estado_bot && ESTADO_BOT[c.estado_bot] !== '' ? fila('Bot', esc(ESTADO_BOT[c.estado_bot] || c.estado_bot)) : ''}
         <div class="hf-met">
           <div><div class="l">${h?.tomado ? 'Respuesta' : 'Espera'}</div><div class="n">${espera}</div></div>
           <div><div class="l">Mensajes</div><div class="n">${num(msgs.length)}</div></div>
           <div><div class="l">Ventana 24h</div><div class="n" style="color:var(${!wa ? '--mt' : ventanaMs > 0 ? '--ok' : '--rd'})">${!wa ? '—' : ventanaMs > 0 ? corta(ventanaMs) : 'Cerrada'}</div></div>
         </div>
       </div>
-      ${h?.motivo ? `<div class="hf-psec"><div class="sec">Último mensaje al derivar</div><div class="hf-motivo">${esc(h.motivo)}</div></div>` : ''}`;
+      ${h?.motivo ? `<div class="hf-psec"><div class="sec">Motivo</div><div class="hf-motivo">${esc(h.motivo)}</div></div>` : ''}`;
   }
 
   async function accionChat(op, extra = {}) {
@@ -622,8 +625,8 @@
   $('hfDevolver').onclick = async () => {
     const tomado = chatDatos?.handoff?.estado === 'tomado';
     const ok = await confirmar(tomado
-      ? ['¿Devolver al bot?', 'El bot vuelve a contestarle automáticamente a esta persona.', 'Devolver al bot']
-      : ['¿Cerrar la derivación?', 'Se marca como resuelta y sale de la lista de pendientes.', 'Cerrar derivación']);
+      ? ['¿Devolver al bot?', 'El caso se cierra y el bot vuelve a contestarle automáticamente a esta persona.', 'Devolver al bot']
+      : ['¿Cerrar el caso?', 'Se marca como resuelto y sale de la lista de abiertos.', 'Cerrar caso']);
     if (!ok) return;
     $('hfDevolver').disabled = true; await accionChat('devolver'); $('hfDevolver').disabled = false;
   };
