@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Prodigy Mediciones</title>
+<meta name="robots" content="noindex">
+<script>
+  // GitHub Pages sirve esta página para cualquier dirección que no existe.
+  // /modoadmin, /admin y similares van al panel; el resto, a la página principal.
+  (function () {
+    var p = location.pathname.toLowerCase();
+    var destino = /modo ?admin|admin/.test(decodeURIComponent(p)) ? '/#modoadmin' : '/';
+    location.replace(destino);
+  })();
+</script>
+</head>
+<body>
+<p>Redirigiendo… <a href="/">Ir a Prodigy Mediciones</a></p>
+</body>
+</html>
