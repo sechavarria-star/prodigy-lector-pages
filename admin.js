@@ -532,7 +532,9 @@
     $('hfEstado').innerHTML = (numCaso(h) ? `<span class="mono">${numCaso(h)}</span> · ` : '') + (tomado ? `${badgeHf('tomado')} con ${esc(h.atendido_por || '—')} desde ${fechaHora(h.tomado)} · el bot no le contesta`
       : h?.estado === 'pendiente' ? `${badgeHf('pendiente')} pidió una persona ${hace(h.creado)} · el bot sigue contestando`
       : 'Atiende el bot') + ` · último mensaje ${hace(c.ultimo_usuario)}`;
-    $('hfTomar').hidden = !wa || tomado; $('hfDevolver').hidden = !h;
+    // En WhatsApp un caso abierto solo se puede tomar: se cierra al devolverlo al bot, nunca sin atenderlo.
+    // Telegram no se puede tomar desde el panel, así que ahí sigue el "Cerrar caso".
+    $('hfTomar').hidden = !wa || tomado; $('hfDevolver').hidden = !h || (wa && !tomado);
     $('hfDevolver').textContent = tomado ? 'Devolver al bot' : 'Cerrar caso';
     $('hfPie').hidden = !wa || !tomado;
     const aviso = !wa ? 'Esta conversación es de Telegram: el panel solo puede responder por WhatsApp.'
