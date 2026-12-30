@@ -535,7 +535,7 @@
     // En WhatsApp un caso abierto solo se puede tomar: se cierra al devolverlo al bot, nunca sin atenderlo.
     // Telegram no se puede tomar desde el panel, así que ahí sigue el "Cerrar caso".
     $('hfTomar').hidden = !wa || tomado; $('hfDevolver').hidden = !h || (wa && !tomado);
-    $('hfDevolver').textContent = tomado ? 'Devolver al bot' : 'Cerrar caso';
+    $('hfDevolver').textContent = tomado ? 'Devolver al bot y cerrar' : 'Cerrar caso';
     $('hfPie').hidden = !wa || !tomado;
     const aviso = !wa ? 'Esta conversación es de Telegram: el panel solo puede responder por WhatsApp.'
       : tomado && !ventana ? ERR_AGENTE.fuera_de_ventana : '';
@@ -627,7 +627,7 @@
   $('hfDevolver').onclick = async () => {
     const tomado = chatDatos?.handoff?.estado === 'tomado';
     const ok = await confirmar(tomado
-      ? ['¿Devolver al bot?', 'El caso se cierra y el bot vuelve a contestarle automáticamente a esta persona.', 'Devolver al bot']
+      ? ['¿Devolver al bot y cerrar el caso?', 'El caso se cierra y el bot vuelve a contestarle automáticamente a esta persona.', 'Devolver al bot y cerrar']
       : ['¿Cerrar el caso?', 'Se marca como resuelto y sale de la lista de abiertos.', 'Cerrar caso']);
     if (!ok) return;
     $('hfDevolver').disabled = true; await accionChat('devolver'); $('hfDevolver').disabled = false;
